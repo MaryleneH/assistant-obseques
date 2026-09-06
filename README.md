@@ -3,6 +3,8 @@
 # Assistant Obsèques
 ### A Human-in-the-Loop AI Agent for Funeral Ceremony Preparation
 
+[VIDEO](https://www.youtube.com/watch?v=epRaiOB15pU)   
+
 > **Kaggle × Google AI Agents Capstone — Concierge Agents track.**
 > The AI proposes; the human always decides. Nothing is ever sent automatically.
 
