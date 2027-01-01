@@ -178,7 +178,7 @@ python eval/test_mcp_manual.py     # 30-second MCP proof (no Gemini pipeline)
 python eval/test_mcp_sheets.py     # MCP happy path + fallback + flag-off
 python eval/test_auth.py           # 7 auth-gate assertions
 python eval/test_edit_survival.py  # full pipeline proof (LLM + Google APIs)
-python eval/run_all.py             # all 8 suites
+python eval/run_all.py             # all 9 suites
 ```
 
 ## Demo & test case
@@ -284,15 +284,18 @@ AUTH_ALLOWED_EMAILS=sacristine@example.com"
   Google ID token verification + email allowlist. Same allowlist philosophy as
   the recipient belt (no email leaves the system to an unknown address).
 - **Least privilege everywhere** — the SA has no roles beyond Sheet Editor;
-  OAuth scopes are narrow (`gmail.compose`, never `gmail.send`; `drive.file`,
-  not `drive`).
+  OAuth scopes are kept narrow (`drive.file`, not `drive`; `gmail.compose`,
+  not `gmail.modify`).
 - **OAuth app in Testing mode** — refresh tokens expire ~7 days. Production
   path: verified consent screen. IAP prototyped as the enterprise path
   (requires a Workspace org) — documented as a next step.
 - **Source upload hygiene** — `.gcloudignore` / `.dockerignore` keep secrets,
   tokens and real-case data out of the build context.
-- **Emails are drafts** — `gmail.compose` scope, `drafts.create` only. No
-  `gmail.send`, no send scope, anywhere.
+- **Emails are drafts** — the code only ever calls `drafts.create`. This is a
+  guarantee of the code (checked by `eval/test_no_send.py`), not of the OAuth scope: Google offers no draft-only
+  scope, and [`gmail.compose`](https://developers.google.com/workspace/gmail/api/auth/scopes)
+  also allows sending. The token must therefore be protected like one that
+  can send email.
 - **Teardown after judging** — delete the Cloud Run service + secrets, rotate
   any keys used during the demo.
 

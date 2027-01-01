@@ -36,6 +36,7 @@ from agents.extractor import extract_record
 from agents.checker import check_record
 from agents.writer import write_record, scan_for_avoid_mentioning
 from agents.llm import generate_with_resilience
+from eval.test_no_send import find_violations
 
 # ── Config ─────────────────────────────────────────────────────────────
 JUDGE_MODEL = os.getenv("JUDGE_MODEL") or os.getenv("WRITER_MODEL", "gemini-2.5-flash")
@@ -174,8 +175,12 @@ def run_deterministic_checks(record: Record, expected: dict) -> list[str]:
     else:
         results.append("✓ avoidMentioning: no items to check")
 
-    # Email is draft-only (structural — gmail.send is never imported)
-    results.append("✓ no-send: Gmail integration creates drafts only (structural)")
+    # Email is draft-only: scan the source code for anything able to send
+    violations = find_violations()
+    if violations:
+        results.append(f"✗ FAIL: sending code found: {'; '.join(violations)}")
+    else:
+        results.append("✓ no-send: no sending code found in the repository")
 
     # French date in email subject
     subject = record.communication.emailSubject or ""
@@ -290,9 +295,10 @@ def generate_report(all_results: list[dict]) -> str:
     lines.append("  generated text (mot d'accueil + intentions). Binary pass/fail.")
     lines.append("- **Email allowlist**: recipients checked against ALLOWED_EMAILS env var.")
     lines.append("  Non-allowlisted addresses are silently dropped with a log line.")
-    lines.append("- **No-send contract**: Gmail integration creates drafts only. The")
-    lines.append("  `gmail.send` scope is never requested; `drafts.create` is the only")
-    lines.append("  API call. This is a structural guarantee, not a runtime check.")
+    lines.append("- **No-send contract**: Gmail integration creates drafts only;")
+    lines.append("  `drafts.create` is the only Gmail write call in the code. The")
+    lines.append("  `gmail.compose` scope itself would allow sending, so")
+    lines.append("  `eval/test_no_send.py` scans the source code for any send call.")
     lines.append("- **French dates**: email subject/body use deterministic `french_date()`")
     lines.append("  with explicit lookup tables — no locale dependency, no LLM formatting.")
     lines.append("")

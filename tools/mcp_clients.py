@@ -524,8 +524,8 @@ def create_gmail_draft(record: Record) -> Any:
 
     When a .docx déroulé exists (record.communication.documentLink),
     it is attached to the draft so the priest receives a self-sufficient
-    email.  The draft is NEVER sent — gmail.compose covers draft
-    creation/update; no send scope is requested.
+    email.  The draft is NEVER sent: this code only calls drafts().create().
+    Note that the gmail.compose scope would also allow sending.
 
     Fallback behavior: when no recipients are found in the record
     (no priestEmail, no teamEmails), the draft is addressed to
