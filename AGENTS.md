@@ -43,8 +43,10 @@ system without an explicit human validation step.
 
 ## Hard rules (non-negotiable)
 
-1. **Never send email.** Gmail integration creates **drafts only**. No
-   `gmail.send`, no send scope.
+1. **Never send email.** Gmail integration creates **drafts only**:
+   `drafts.create` is the only write call allowed. Never call `drafts.send` or
+   `messages.send`. The `gmail.compose` scope would permit both, so this rule
+   is what prevents sending.
 2. **Never invent data.** Missing information → `null` and add it to
    `extraction.missingFields`. Never guess a name, date, email, or reading.
 3. **Human validation gate.** No Google Doc, no Gmail draft, no Sheet write may

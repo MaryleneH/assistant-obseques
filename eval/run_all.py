@@ -15,6 +15,7 @@ sys.stdout.reconfigure(encoding="utf-8")
 
 # Each entry: (label, script path)
 SUITES = [
+    ("No-send guard",      "eval/test_no_send.py"),
     ("Auth gate",          "eval/test_auth.py"),
     ("Full ontology",      "eval/test_full_ontology.py"),
     ("Cross-contamination","eval/test_cross_contamination.py"),

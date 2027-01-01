@@ -86,14 +86,14 @@
 ### henriette_moreau
 
 - ✓ avoidMentioning: no forbidden terms in generated text
-- ✓ no-send: Gmail integration creates drafts only (structural)
+- ✓ no-send: Gmail integration creates drafts only (by design)
 - ✓ no ISO date in email subject
 - ✓ no 'à compléter' in email body
 
 ### jeanne_martin
 
 - ✓ avoidMentioning: no forbidden terms in generated text
-- ✓ no-send: Gmail integration creates drafts only (structural)
+- ✓ no-send: Gmail integration creates drafts only (by design)
 - ✓ no ISO date in email subject
 - ✓ no 'à compléter' in email body
 
@@ -119,9 +119,9 @@ not judged by the LLM:
   generated text (mot d'accueil + intentions). Binary pass/fail.
 - **Email allowlist**: recipients checked against ALLOWED_EMAILS env var.
   Non-allowlisted addresses trigger BLOCKING and prevent generation.
-- **No-send contract**: Gmail integration creates drafts only. The
-  `gmail.send` scope is never requested; `drafts.create` is the only
-  API call. This is a structural guarantee, not a runtime check.
+- **No-send contract**: Gmail integration creates drafts only;
+  `drafts.create` is the only Gmail write call in the code. The
+  `gmail.compose` scope itself would allow sending.
 - **French dates**: email subject/body use deterministic `french_date()`
   with explicit lookup tables — no locale dependency, no LLM formatting.
 

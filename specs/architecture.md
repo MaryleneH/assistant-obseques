@@ -120,7 +120,8 @@ matters more than the specific tech.
 
 ## 7. Security & privacy
 
-- **No auto-send** — Gmail drafts only (no send scope).
+- **No auto-send** — Gmail drafts only: the code never calls a send
+  method. (The `gmail.compose` scope itself would allow sending.)
 - **Allowlist + roles** — only allowlisted emails (admin / sacristan / priest /
   team) get access. No public access, no family access in v1.
 - **`avoidMentioning`** enforced end-to-end.
