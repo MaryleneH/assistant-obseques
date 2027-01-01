@@ -1,0 +1,34 @@
+# Runs the no-send guard on every pull request and on main.
+#
+# Why: the gmail.compose OAuth scope also allows sending, so "the assistant
+# only creates drafts" rests on our code alone. This check shows a red cross
+# as soon as sending code appears.
+#
+# It is static analysis only: no secret, no API key and no dependency needed.
+# The other eval suites call Gemini, so they are deliberately not run here.
+name: No-send guard
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# Least privilege: the job only reads the code.
+permissions:
+  contents: read
+
+jobs:
+  no-send:
+    name: No sending code
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # Actions are pinned to a commit: unlike a tag, it cannot be moved later.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13" # same minor version as pyproject.toml
+      - name: Check that no code can send an email
+        run: python eval/test_no_send.py
